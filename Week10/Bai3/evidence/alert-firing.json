@@ -1,0 +1,37 @@
+[
+  {
+    "state": "firing",
+    "name": "FlaskHighErrorRatio",
+    "query": "(sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\",status=~\"5..\"}[1m])) / sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m]))) > 0.05 and sum(increase(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m])) >= 50",
+    "duration": 30,
+    "keepFiringFor": 0,
+    "labels": {
+      "service": "bai3-api",
+      "severity": "warning"
+    },
+    "annotations": {
+      "description": "Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.",
+      "summary": "Flask API 5xx ratio exceeds 5 percent"
+    },
+    "alerts": [
+      {
+        "labels": {
+          "alertname": "FlaskHighErrorRatio",
+          "service": "bai3-api",
+          "severity": "warning"
+        },
+        "annotations": {
+          "description": "Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.",
+          "summary": "Flask API 5xx ratio exceeds 5 percent"
+        },
+        "state": "firing",
+        "activeAt": "2026-12-01T11:37:55.835496005Z",
+        "value": "9.984871406959153e-02"
+      }
+    ],
+    "health": "ok",
+    "evaluationTime": 0.000858,
+    "lastEvaluation": "2026-12-01T11:38:40.836723177Z",
+    "type": "alerting"
+  }
+]

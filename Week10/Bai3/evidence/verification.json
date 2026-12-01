@@ -1,0 +1,184 @@
+{
+  "started_at": "2026-12-01T11:36:46.651051+00:00",
+  "targets": [
+    {
+      "discoveredLabels": {
+        "__address__": "api:8000",
+        "__metrics_path__": "/metrics",
+        "__scheme__": "http",
+        "__scrape_interval__": "5s",
+        "__scrape_timeout__": "5s",
+        "job": "flask-api"
+      },
+      "labels": {
+        "instance": "api:8000",
+        "job": "flask-api"
+      },
+      "scrapePool": "flask-api",
+      "scrapeUrl": "http://api:8000/metrics",
+      "globalUrl": "http://api:8000/metrics",
+      "lastError": "",
+      "lastScrape": "2026-12-01T11:36:42.403094865Z",
+      "lastScrapeDuration": 0.004583599,
+      "health": "up",
+      "scrapeInterval": "5s",
+      "scrapeTimeout": "5s"
+    }
+  ],
+  "metrics_public_status": 404,
+  "phases": [
+    {
+      "name": "healthy",
+      "at": "2026-12-01T11:37:21.660374+00:00",
+      "rules": [
+        {
+          "state": "inactive",
+          "name": "FlaskHighErrorRatio",
+          "query": "(sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\",status=~\"5..\"}[1m])) / sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m]))) > 0.05 and sum(increase(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m])) >= 50",
+          "duration": 30,
+          "keepFiringFor": 0,
+          "labels": {
+            "service": "bai3-api",
+            "severity": "warning"
+          },
+          "annotations": {
+            "description": "Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.",
+            "summary": "Flask API 5xx ratio exceeds 5 percent"
+          },
+          "alerts": [],
+          "health": "ok",
+          "evaluationTime": 0.0007243,
+          "lastEvaluation": "2026-12-01T11:37:20.836775255Z",
+          "type": "alerting"
+        }
+      ]
+    },
+    {
+      "name": "incident",
+      "at": "2026-12-01T11:38:41.671932+00:00",
+      "rules": [
+        {
+          "state": "firing",
+          "name": "FlaskHighErrorRatio",
+          "query": "(sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\",status=~\"5..\"}[1m])) / sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m]))) > 0.05 and sum(increase(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m])) >= 50",
+          "duration": 30,
+          "keepFiringFor": 0,
+          "labels": {
+            "service": "bai3-api",
+            "severity": "warning"
+          },
+          "annotations": {
+            "description": "Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.",
+            "summary": "Flask API 5xx ratio exceeds 5 percent"
+          },
+          "alerts": [
+            {
+              "labels": {
+                "alertname": "FlaskHighErrorRatio",
+                "service": "bai3-api",
+                "severity": "warning"
+              },
+              "annotations": {
+                "description": "Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.",
+                "summary": "Flask API 5xx ratio exceeds 5 percent"
+              },
+              "state": "firing",
+              "activeAt": "2026-12-01T11:37:55.835496005Z",
+              "value": "9.984871406959153e-02"
+            }
+          ],
+          "health": "ok",
+          "evaluationTime": 0.000858,
+          "lastEvaluation": "2026-12-01T11:38:40.836723177Z",
+          "type": "alerting"
+        }
+      ]
+    },
+    {
+      "name": "recovery",
+      "at": "2026-12-01T11:40:20.208457+00:00",
+      "rules": [
+        {
+          "state": "inactive",
+          "name": "FlaskHighErrorRatio",
+          "query": "(sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\",status=~\"5..\"}[1m])) / sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m]))) > 0.05 and sum(increase(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m])) >= 50",
+          "duration": 30,
+          "keepFiringFor": 0,
+          "labels": {
+            "service": "bai3-api",
+            "severity": "warning"
+          },
+          "annotations": {
+            "description": "Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.",
+            "summary": "Flask API 5xx ratio exceeds 5 percent"
+          },
+          "alerts": [],
+          "health": "ok",
+          "evaluationTime": 0.0006166,
+          "lastEvaluation": "2026-12-01T11:40:15.836998805Z",
+          "type": "alerting"
+        }
+      ]
+    }
+  ],
+  "traffic": {
+    "200": 2593,
+    "503": 122
+  },
+  "panels": [
+    {
+      "title": "R - Request rate (requests / second)",
+      "expression": "sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m]))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796125121.716,
+            "12.018181818181818"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "E - Server error rate (5xx / second)",
+      "expression": "sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\",status=~\"5..\"}[1m])) or vector(0)",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796125121.721,
+            "1.2"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "E - Server error ratio (%) | alert > 5%",
+      "expression": "100 * ((sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\",status=~\"5..\"}[1m])) or vector(0)) / sum(rate(flask_http_request_duration_seconds_count{job=\"flask-api\"}[1m])))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796125121.725,
+            "9.984871406959153"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "D - Request duration p95 (seconds)",
+      "expression": "histogram_quantile(0.95, sum by (le) (rate(flask_http_request_duration_seconds_bucket{job=\"flask-api\"}[1m])))",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1796125121.731,
+            "0.2127255639097744"
+          ]
+        }
+      ]
+    }
+  ],
+  "completed_at": "2026-12-01T11:40:27.005458+00:00",
+  "result": "PASS: scrape UP; 4 panel queries finite; alert fired and recovered; PNG exported by Grafana."
+}

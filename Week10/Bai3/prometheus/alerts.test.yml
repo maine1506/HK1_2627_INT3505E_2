@@ -1,0 +1,44 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 5s
+tests:
+  - name: healthy traffic does not fire
+    interval: 5s
+    input_series:
+      - series: flask_http_request_duration_seconds_count{job="flask-api",status="200"}
+        values: '0+100x24'
+      - series: flask_http_request_duration_seconds_count{job="flask-api",status="503"}
+        values: '0+0x24'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: FlaskHighErrorRatio
+        exp_alerts: []
+  - name: ten percent errors sustained triggers after pending
+    interval: 5s
+    input_series:
+      - series: flask_http_request_duration_seconds_count{job="flask-api",status="200"}
+        values: '0+90x24'
+      - series: flask_http_request_duration_seconds_count{job="flask-api",status="503"}
+        values: '0+10x24'
+    alert_rule_test:
+      - eval_time: 20s
+        alertname: FlaskHighErrorRatio
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: FlaskHighErrorRatio
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: bai3-api
+            exp_annotations:
+              summary: Flask API 5xx ratio exceeds 5 percent
+              description: Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.
+  - name: low traffic guard prevents false alarm
+    interval: 5s
+    input_series:
+      - series: flask_http_request_duration_seconds_count{job="flask-api",status="503"}
+        values: '0+1x24'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: FlaskHighErrorRatio
+        exp_alerts: []

@@ -1,0 +1,19 @@
+groups:
+  - name: flask-red
+    rules:
+      - alert: FlaskHighErrorRatio
+        expr: |
+          (
+            sum(rate(flask_http_request_duration_seconds_count{job="flask-api",status=~"5.."}[1m]))
+            /
+            sum(rate(flask_http_request_duration_seconds_count{job="flask-api"}[1m]))
+          ) > 0.05
+          and
+          sum(increase(flask_http_request_duration_seconds_count{job="flask-api"}[1m])) >= 50
+        for: 30s
+        labels:
+          severity: warning
+          service: bai3-api
+        annotations:
+          summary: Flask API 5xx ratio exceeds 5 percent
+          description: Error ratio above 5 percent for 30 seconds with at least 50 requests in the last minute.
