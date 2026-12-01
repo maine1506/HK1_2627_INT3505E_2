@@ -1,0 +1,2 @@
+# Ghi đè quy tắc requirements.txt ở .gitignore gốc cho bài tập này.
+!requirements.txt
