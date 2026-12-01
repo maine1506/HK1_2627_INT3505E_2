@@ -1,0 +1,185 @@
+Bai2 - curl verification
+UTC: 2026-12-01T11:17:02.230067+00:00
+TLS self-signed certificate; curl --insecure ONLY for this localhost demo.
+JWT/password values are redacted; temporary database and random secrets.
+[1 Secrets] Without JWT_SECRET: startup rejected (PASS). No default signing key.
+[2 Headers] HTTP redirected: GET /healthz -> HTTP 302 (PASS)
+  Location: https://127.0.0.1:52244/healthz
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+[2 Headers] HTTPS: GET /healthz -> HTTP 200 (PASS)
+  Cache-Control: no-store
+  Retry-After: 3600
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"status": "ok"}
+Login Alice: POST /auth/login -> HTTP 200 (PASS)
+  Cache-Control: no-store
+  Retry-After: 59
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"access_token": "<redacted>", "expires_in": 900, "scope": "posts:read posts:write", "token_type": "Bearer"}
+Login Bob: POST /auth/login -> HTTP 200 (PASS)
+  Cache-Control: no-store
+  Retry-After: 59
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"access_token": "<redacted>", "expires_in": 900, "scope": "posts:read posts:write", "token_type": "Bearer"}
+[4 JWT] Missing: GET /posts -> HTTP 401 (PASS)
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "missing_token", "message": "Cần gửi Bearer token."}
+[4 JWT] Malformed: GET /posts -> HTTP 401 (PASS)
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_token", "message": "Token không hợp lệ hoặc hết hạn."}
+[4 JWT] Expired: GET /posts -> HTTP 401 (PASS)
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_token", "message": "Token không hợp lệ hoặc hết hạn."}
+[4 JWT] Wrong signature: GET /posts -> HTTP 401 (PASS)
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_token", "message": "Token không hợp lệ hoặc hết hạn."}
+[4 JWT] Valid: GET /posts -> HTTP 200 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"items": []}
+Validation: wrong type: POST /posts -> HTTP 400 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_request", "message": "JSON không đúng schema hoặc chứa trường không được phép."}
+Validation: mass assignment: POST /posts -> HTTP 400 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_request", "message": "JSON không đúng schema hoặc chứa trường không được phép."}
+CRUD create / parameterized SQL: POST /posts -> HTTP 201 (PASS)
+  Location: /posts/1
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"content": "Robert'); DROP TABLE posts; --", "created_at": "2026-12-01T11:17:04.451119+00:00", "id": 1, "owner_id": "alice", "visibility": "private"}
+Object authz: Bob cannot read Alice private post: GET /posts/1 -> HTTP 404 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "not_found", "message": "Không tìm thấy bài viết."}
+CRUD read: GET /posts/1 -> HTTP 200 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"content": "Robert'); DROP TABLE posts; --", "created_at": "2026-12-01T11:17:04.451119+00:00", "id": 1, "owner_id": "alice", "visibility": "private"}
+CRUD update: PATCH /posts/1 -> HTTP 200 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"content": "Updated safely", "created_at": "2026-12-01T11:17:04.451119+00:00", "id": 1, "owner_id": "alice", "visibility": "private"}
+CRUD delete: DELETE /posts/1 -> HTTP 204 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+CRUD read deleted: GET /posts/1 -> HTTP 404 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "not_found", "message": "Không tìm thấy bài viết."}
+[3 Rate limit] Alice POST #4: POST /posts -> HTTP 429 (PASS)
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "rate_limited", "message": "3 per 1 minute"}
+[3 Rate limit] Bob has independent quota: POST /posts -> HTTP 201 (PASS)
+  Location: /posts/2
+  Cache-Control: no-store
+  Retry-After: 60
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"content": "Bob post", "created_at": "2026-12-01T11:17:04.767478+00:00", "id": 2, "owner_id": "bob", "visibility": "private"}
+Login brute force #1: POST /auth/login -> HTTP 401 (PASS)
+  Cache-Control: no-store
+  Retry-After: 59
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_credentials", "message": "Email hoặc mật khẩu không hợp lệ."}
+Login brute force #2: POST /auth/login -> HTTP 401 (PASS)
+  Cache-Control: no-store
+  Retry-After: 58
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_credentials", "message": "Email hoặc mật khẩu không hợp lệ."}
+Login brute force #3: POST /auth/login -> HTTP 401 (PASS)
+  Cache-Control: no-store
+  Retry-After: 58
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "invalid_credentials", "message": "Email hoặc mật khẩu không hợp lệ."}
+[3 Rate limit] Spoof X-Forwarded-For cannot bypass IP quota: POST /auth/login -> HTTP 429 (PASS)
+  Cache-Control: no-store
+  Retry-After: 58
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  {"error": "rate_limited", "message": "5 per 1 minute"}
+PASS: 4 protection layers + validation + CRUD + object authorization.

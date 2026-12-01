@@ -1,0 +1,5 @@
+!requirements.txt
+instance/
+*.db
+*.db-shm
+*.db-wal
