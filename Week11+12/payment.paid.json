@@ -1,0 +1,12 @@
+{
+  "id": "evt_01JX5ZX7NZF7MQ3XQ7V1G6RKZ2",
+  "type": "payment.paid",
+  "occurred_at": "2026-12-08T03:15:24Z",
+  "data": {
+    "payment_id": "pay_1042",
+    "order_id": "ord_501",
+    "status": "paid",
+    "amount": 250000,
+    "currency": "VND"
+  }
+}
